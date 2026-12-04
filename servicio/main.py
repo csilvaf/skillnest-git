@@ -1,28 +1,36 @@
-from fastapi import FastAPI
+from typing import Annotated
+from fastapi import FastAPI, HTTPException, Path
+from servicio.esquemas import Consulta, Respuesta, EstadoTicket, ErrorRespuesta
 from servicio import logica
-from servicio.esquemas import Consulta, Respuesta
+from servicio.errores import registrar
 
 app = FastAPI(
     title="Asistente de Soporte Técnico",
     version="1.0.0",
-    description="API de diagnóstico técnico para consolas y PC mediante RAG."
+    description="API de diagnóstico técnico RAG."
 )
+
+registrar(app)
+
+ERRORES = {
+    404: {"model": ErrorRespuesta, "description": "El recurso no existe."},
+    422: {"model": ErrorRespuesta, "description": "Entrada invalida."},
+}
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    """Verifica que el servicio backend esté levantado y respondiendo."""
     return {"estado": "ok"}
 
-@app.post(
-    "/consultas",
-    response_model=Respuesta,
-    tags=["consultas"],
-    summary="Consultar diagnóstico"
-)
+@app.post("/consultas", response_model=Respuesta, tags=["consultas"], summary="Consultar diagnóstico", responses={422: ERRORES[422]})
 def consultar(consulta: Consulta):
-    """
-    Recibe los síntomas de un equipo y devuelve un diagnóstico preliminar 
-    basado en los manuales del taller, junto con las fuentes citadas.
-    """
     texto, fuentes = logica.responder(consulta.sintomas)
     return Respuesta(respuesta=texto, fuentes=fuentes)
+
+@app.get("/tickets/{ticket_id}", response_model=EstadoTicket, tags=["tickets"], summary="Consultar estado de reparación", responses=ERRORES)
+def consultar_ticket(
+    ticket_id: Annotated[str, Path(pattern=r"^TKT-\d{4}$", description="Identificador con formato TKT-0000.", examples=["TKT-1001"])]
+):
+    estado = logica.consulta_ticket(ticket_id)
+    if estado is None:
+        raise HTTPException(status_code=404, detail=f"No existe el ticket {ticket_id}.")
+    return EstadoTicket(ticket_id=ticket_id, estado=estado)
