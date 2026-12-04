@@ -233,7 +233,7 @@ Copia la plantilla `.env.example` para generar tu archivo `.env` local:
 
 Abre `.env` en tu editor e introduce tu clave de API válida de Google AI Studio:
 
-    GEMINI_API_KEY=AIzaSy...tu_clave_real...
+    GEMINI_API_KEY=
 
 ### 5. Ejecución de los módulos del sistema
 

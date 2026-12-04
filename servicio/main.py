@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import FastAPI, HTTPException, Path
 from servicio.esquemas import Consulta, Respuesta, EstadoTicket, ErrorRespuesta
-from servicio import logica
+from servicio import logica, config
 from servicio.errores import registrar
 
 app = FastAPI(
@@ -19,7 +19,12 @@ ERRORES = {
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    return {"estado": "ok"}
+    modelo = "configurado" if config.modelo_configurado() else "sin clave"
+    return {
+        "estado": "ok",
+        "entorno": config.entorno(),
+        "modelo": modelo
+    }
 
 @app.post("/consultas", response_model=Respuesta, tags=["consultas"], summary="Consultar diagnóstico", responses={422: ERRORES[422]})
 def consultar(consulta: Consulta):
