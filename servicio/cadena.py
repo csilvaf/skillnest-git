@@ -1,0 +1,37 @@
+from servicio.contratos import Fragmento, exigir
+
+MANUAL = [
+    {"fuente": "manual_ps5.pdf", "palabras": ["apaga", "10 segundos", "azul"], "texto": "Revisar sobrecalentamiento de APU o falla de fuente en PS5."},
+    {"fuente": "esquematico_switch.pdf", "palabras": ["no enciende", "usb-c"], "texto": "Medir integrados M92T36 y BQ24193 en Nintendo Switch."}
+]
+SIN_INFORMACION = "No encuentro informacion en el manual."
+
+def recuperar(pregunta: str) -> list[dict]:
+    consulta = pregunta.lower()
+    return [{"fuente": e["fuente"], "texto": e["texto"]} for e in MANUAL if any(p in consulta for p in e["palabras"])]
+
+def construir_prompt(pregunta: str, fragmentos: list[dict]) -> str:
+    contexto = "\n".join(f"- {f['texto']}" for f in fragmentos)
+    return f"Responde solo con el contexto.\nContexto:\n{contexto}\nPregunta: {pregunta}"
+
+class ModeloSimulado:
+    def generar(self, prompt: str) -> str:
+        resto = prompt.partition("Contexto:\n")[2].partition("\nPregunta:")[0]
+        lineas = [ln[2:] for ln in resto.splitlines() if ln.startswith("- ")]
+        return lineas[0] if lineas else SIN_INFORMACION
+
+def empaquetar(texto: str, fragmentos: list[dict]) -> tuple[str, list[str]]:
+    fuentes = []
+    for f in fragmentos:
+        if f["fuente"] not in fuentes:
+            fuentes.append(f["fuente"])
+    return texto, fuentes
+
+def ejecutar(pregunta: str, modelo=None) -> tuple[str, list[str]]:
+    modelo = modelo or ModeloSimulado()
+    fragmentos = recuperar(pregunta)
+    exigir(list[Fragmento], fragmentos, "recuperar")
+    prompt = construir_prompt(pregunta, fragmentos)
+    texto = modelo.generar(prompt)
+    exigir(str, texto, "generar")
+    return empaquetar(texto, fragmentos)
