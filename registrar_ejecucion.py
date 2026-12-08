@@ -25,14 +25,20 @@ BITACORA = Path("docs/bitacora_ajustes.md")
 INICIO = "<!-- AUTO:INICIO -->"
 FIN = "<!-- AUTO:FIN -->"
 
-# Cada pieza es "real", "simulado" (o "respaldo").
+# Cada pieza es "real" o "simulado"; el modelo se consulta a la API en /salud.
 COMPONENTES = [
     ("Interfaz web", "real", "contenedor asistente-soporte/interfaz"),
     ("API", "real", "contenedor asistente-soporte/api"),
     ("Recuperación", "simulado", "manual en memoria (cadena.py)"),
-    ("Modelo", "simulado", "ModeloSimulado, sin red ni clave"),
     ("Datos de tickets", "simulado", "TICKETS en logica.py"),
 ]
+
+DETALLE_MODELO = {
+    "simulado": "ModeloSimulado, sin red ni clave",
+    "respaldo": "ModeloRespaldo, porque el modelo real no esta listo",
+    "real": "modelo real de Gemini",
+    "ninguno": "ningun modelo disponible",
+}
 
 PARTE_MANUAL = """## Qué se observó
 
@@ -101,12 +107,24 @@ def iteraciones():
     return len(filas), conservadas
 
 
+def modelo_activo():
+    """Pregunta a la API que modelo atiende ahora, en lugar de suponerlo."""
+    try:
+        datos = httpx2.get(ee.DESTINOS["api"] + "/salud", timeout=5).json()
+    except (httpx2.HTTPError, ValueError):
+        return "desconocido"
+    return datos.get("modelo_activo", "desconocido")
+
+
 def zona_automatica():
     resultados = ee.correr("interfaz")
     cumplidos = sum(1 for r in resultados if not r["motivos"])
     pasan, fallan = pruebas()
     hechas, conservadas = iteraciones()
     ahora = datetime.datetime.now(datetime.timezone.utc)
+    modelo = modelo_activo()
+    detalle = DETALLE_MODELO.get(modelo, "no se pudo consultar")
+    filas = COMPONENTES + [("Modelo", modelo, detalle)]
     lineas = [
         "## Ejecución",
         "",
@@ -122,7 +140,7 @@ def zona_automatica():
         "| Componente | Modo | Detalle |",
         "|---|---|---|",
     ]
-    lineas += [f"| {c} | {m} | {d} |" for c, m, d in COMPONENTES]
+    lineas += [f"| {c} | {m} | {d} |" for c, m, d in filas]
     lineas += [
         "",
         "## Resultados",

@@ -10,7 +10,7 @@ DESTINOS = {
 def enviar(base, pregunta, destino):
     if destino == "interfaz":
         return httpx2.get(base + "/preguntar", params={"texto": pregunta}, timeout=10)
-    return httpx2.post(base + "/consultas", json={"pregunta": pregunta}, timeout=10)
+    return httpx2.post(base + "/consultas", json={"sintomas": pregunta}, timeout=10)
 
 def evaluar(escenario, respuesta):
     motivos = []

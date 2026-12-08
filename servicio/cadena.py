@@ -17,6 +17,8 @@ def construir_prompt(pregunta: str, fragmentos: list[dict]) -> str:
     return f"{INSTRUCCION}\nContexto:\n{contexto}\nPregunta: {pregunta}"
 
 class ModeloSimulado:
+    nombre = "simulado"
+
     def generar(self, prompt: str) -> str:
         resto = prompt.partition("Contexto:\n")[2].partition("\nPregunta:")[0]
         lineas = [ln[2:] for ln in resto.splitlines() if ln.startswith("- ")]

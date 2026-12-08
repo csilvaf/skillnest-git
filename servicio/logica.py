@@ -1,8 +1,7 @@
-from servicio import cadena
+from servicio import cadena, respaldo
 
 def responder(sintomas: str):
-    texto, fuentes = cadena.ejecutar(sintomas)
-    return texto, fuentes
+    return cadena.ejecutar(sintomas, respaldo.elegir_modelo())
 
 def consulta_ticket(ticket_id: str):
     TICKETS = {"TKT-1001": "en diagnóstico", "TKT-1002": "reparado"}
