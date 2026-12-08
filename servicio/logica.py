@@ -5,5 +5,5 @@ def responder(sintomas: str):
     return texto, fuentes
 
 def consulta_ticket(ticket_id: str):
-    TICKETS = {"TKT-1001": "en diagnostico", "TKT-1002": "reparado"}
+    TICKETS = {"TKT-1001": "en diagnóstico", "TKT-1002": "reparado"}
     return TICKETS.get(ticket_id)
