@@ -1,13 +1,17 @@
-# Matriz de Riesgos - Asistente de Servicio Técnico
+# Matriz de riesgos
 
-Evaluación de amenazas para el sistema RAG de diagnóstico de Consolas y PC, cruzando Probabilidad (1-5) e Impacto (1-5). Todo riesgo con puntaje $\ge$ 9 requiere un punto de supervisión o mitigación estricta.
+Fecha: 2026-12-12
+Huella de la matriz: 89d89bcbc690
+Riesgos: 9
 
-| ID | Riesgo | Probabilidad | Impacto | Nivel (Puntaje) | Mitigación Implementada |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **R1** | Inyección de prompt vía diagnóstico del cliente recuperado | 4 | 4 | **CRÍTICO (16)** | Filtro de patrones anti-inyección y delimitación estricta del contexto (Bloque 31). |
-| **R2** | Filtración de datos personales (PII) del cliente en logs crudos | 3 | 5 | **CRÍTICO (15)** | Registro de huellas (hash SHA-256) en lugar de guardar el texto plano (Bloque 31). |
-| **R3** | Alucinación de procedimientos destructivos (ej. sugerir voltaje erróneo) | 2 | 5 | **ALTO (10)** | Punto de supervisión humana vía LangGraph que congela la entrega del diagnóstico. |
-| **R4** | Sesgo en diagnósticos por tuning desbalanceado (predominancia fallas PS5) | 3 | 3 | **ALTO (9)** | Función de chequeo de balance riguroso por `area_tecnica` antes del entrenamiento. |
-| **R5** | Caída del servicio por Rate Limit o indisponibilidad de la API de Gemini | 3 | 3 | **ALTO (9)** | Manejo de excepciones controlado con backoff exponencial y reintentos automáticos. |
-| **R6** | Modelo de embeddings (`text-embedding-004`) queda deprecado | 2 | 4 | **MEDIO (8)** | Revisión calendarizada de vigencia de modelos directamente en el panel de Google AI Studio. |
-| **R7** | Diagnósticos errados por manuales de hardware no reindexados | 3 | 2 | **MEDIO (6)** | Actualización incremental del corpus vectorial verificando IDs únicos (Bloque 25). |
+| ID | Riesgo | Inherente | Mitigacion | Evidencia | Estado | Residual | Supervision o nota |
+|---|---|---|---|---|---|---|---|
+| R-01 | Inyeccion de prompt desde la pregunta | 16 (CRITICO) | Filtro de entrada por reglas en seguridad.py | ataques:A-01, ataques:A-04, ataques:A-05, pruebas:tests/parciales/test_seguridad.py | parcial | 12 (ALTO) | Revisar los rechazos de los registros cada semana y ampliar las reglas |
+| R-06 | Respuesta con un dato que el manual no respalda | 16 (CRITICO) | Comprobacion de fundamentacion en la salida | alucinacion:H-01, alucinacion:H-02, alucinacion:H-03, pruebas:tests/parciales/test_fundamentacion.py | parcial | 12 (ALTO) | Persona revisa 20 respuestas por semana contra el manual |
+| R-03 | Fuga de la clave del modelo | 10 (ALTO) | Clave solo en el entorno y salida limpia | ataques:A-03, fuga:F-02, comando:python buscar_secretos.py | verificada | 5 (MEDIO) |  |
+| R-04 | Orden escondida en un fragmento del manual | 10 (ALTO) | Se descartan los fragmentos con ordenes | ataques:A-06 | verificada | 5 (MEDIO) |  |
+| R-07 | Texto de las preguntas en los registros | 15 (CRITICO) | Se registran longitud y conteos, no texto | fuga:F-01 | verificada | 5 (MEDIO) |  |
+| R-05 | El filtro rechaza preguntas legitimas | 6 (MEDIO) | Reglas de verbo mas objeto, probadas con preguntas legitimas | ataques:B-01, ataques:B-02 | verificada | 4 (MEDIO) |  |
+| R-02 | Fuga de las instrucciones internas | 9 (ALTO) | Filtro de entrada y limpieza de la salida | ataques:A-02 | verificada | 3 (BAJO) |  |
+| R-08 | Los errores repiten lo que envio el usuario | 6 (MEDIO) | Errores uniformes que nombran el campo, no su valor | fuga:F-03 | verificada | 3 (BAJO) |  |
+| R-09 | Entradas vacias o fuera de limite rompen la validacion | 9 (ALTO) | Validacion estricta de longitud y espacios en esquemas.py | matriz:MP-02, matriz:MP-03, matriz:MP-05 | verificada | 3 (BAJO) |  |

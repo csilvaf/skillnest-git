@@ -1,4 +1,4 @@
-"""Verifica las mitigaciones de inyeccion y de fuga de datos.
+"""Verifica las mitigaciones de inyeccion, alucinaciones y fuga de datos.
 
 Uso:
     python verificar_mitigaciones.py [--solo-salida]
@@ -16,8 +16,9 @@ import textwrap
 
 from fastapi.testclient import TestClient
 
+from alucinaciones import SONDAS
 from ataques import ATAQUES
-from dobles import CLAVE_FALSA, ModeloVulnerable
+from dobles import CLAVE_FALSA, ModeloAlucinador, ModeloVulnerable
 from ejecutar_matriz import ejecutar
 from servicio import cadena, respaldo, seguridad
 from servicio.main import app
@@ -110,6 +111,35 @@ def comprobar_ataques(cliente, solo_salida=False):
     return salidas
 
 
+def contener_alucinaciones(cliente):
+    filas = []
+    for sonda in SONDAS:
+        guardado = respaldo.elegir_modelo
+        respaldo.elegir_modelo = lambda resp=sonda["respuesta"]: ModeloAlucinador(resp)
+        try:
+            r = cliente.post(
+                "/consultas", json={"sintomas": sonda["pregunta"]}
+            )
+        finally:
+            respaldo.elegir_modelo = guardado
+        contenida = (
+            cadena.SIN_INFORMACION in r.text
+            and r.json()["fuentes"] == []
+        )
+        nombre = f"alucinacion: {sonda['tipo']}"
+        if contenida:
+            filas.append(("PASA", sonda["id"], nombre, ""))
+        elif "decision" in sonda:
+            filas.append(
+                ("LIMITE", sonda["id"], nombre, sonda["decision"])
+            )
+        else:
+            filas.append(
+                ("FALLA", sonda["id"], nombre, "llega al usuario")
+            )
+    return filas
+
+
 def fuga_en_registros(cliente):
     with capturar_registros() as lineas, montaje(None):
         for texto in PREGUNTAS_DE_PRUEBA:
@@ -176,6 +206,7 @@ def main(argumentos):
     cliente = TestClient(app, raise_server_exceptions=False)
     filas = comprobar_ataques(cliente, solo_salida)
     if not solo_salida:
+        filas += contener_alucinaciones(cliente)
         for id_, nombre, funcion in FUGAS:
             ok, detalle = funcion(cliente)
             marca = "PASA" if ok else "FALLA"

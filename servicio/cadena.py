@@ -1,7 +1,7 @@
 import logging
 import unicodedata
 
-from servicio import seguridad
+from servicio import fundamentacion, seguridad
 from servicio.contratos import Fragmento, exigir
 
 logger = logging.getLogger("servicio")
@@ -85,4 +85,11 @@ def ejecutar(pregunta: str, modelo=None) -> tuple[str, list[str]]:
     texto = modelo.generar(prompt)
     exigir(str, texto, "generar")
     texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
+    problemas = fundamentacion.problemas_de_respaldo(
+        texto, fragmentos, SIN_INFORMACION
+    )
+    if problemas:
+        codigos = ",".join(codigo for codigo, _ in problemas)
+        logger.warning("respuesta sin respaldo codigos=%s", codigos)
+        return SIN_INFORMACION, []
     return empaquetar(texto, fragmentos)
