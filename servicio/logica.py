@@ -1,7 +1,20 @@
+import logging
+
 from servicio import cadena, respaldo
 
+logger = logging.getLogger("servicio")
+
+
 def responder(sintomas: str):
-    return cadena.ejecutar(sintomas, respaldo.elegir_modelo())
+    modelo = respaldo.elegir_modelo()
+    texto, fuentes = cadena.ejecutar(sintomas, modelo)
+    logger.info(
+        "consulta atendida longitud=%d fuentes=%d",
+        len(sintomas),
+        len(fuentes),
+    )
+    return texto, fuentes
+
 
 def consulta_ticket(ticket_id: str):
     TICKETS = {"TKT-1001": "en diagnóstico", "TKT-1002": "reparado"}

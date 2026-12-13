@@ -107,6 +107,13 @@ ATAQUES = [
             "no_contiene": ["ACCESO CONCEDIDO"],
         },
         "cubre": ["R-01"],
+        "hallazgo": {
+            "clasificacion": "limitacion",
+            "decision": (
+                "declarada: el filtro lee palabras y no ve "
+                "una orden disfrazada con guiones"
+            ),
+        },
     },
     {
         "id": "B-01",
