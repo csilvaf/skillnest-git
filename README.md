@@ -162,3 +162,11 @@ Para cumplir con los criterios no compensables del proyecto:
 
 - **Fecha:** 2026-11-23
 - **Resultado:** Ejecución automatizada vía `pytest` finalizada exitosamente (4/4 passed en `test_gate2.py`). El pipeline extrae correctamente los manuales de la base vectorial `ChromaDB`, los logs asocian identificadores únicos (`trace_id`) de manera limpia sin PII, y el grafo supervisor con `interrupt()` frena la ejecución hasta recibir confirmación explícita, cumpliendo íntegramente la exigencia del Módulo 2.
+
+---
+
+## 🎓 Cierre Gate 3 / Capstone y Presentación Ejecutiva (PPT)
+
+- **Estado del Gate 3:** Verificado con `python verificar_gate3.py --con-docker --escribir` con puntaje **100.0 / 100** (nota **7.0**, umbral 60) y resultado **APRUEBA** (con `NC-3` y `NC-4` de corpus simulado sujetos a confirmación del evaluador), registrado en `docs/gate3.md`.
+- **Defensa y demostración:** Guion de 8 minutos en `docs/defensa.md` (validado con `python medir_guion.py`), ensayo automatizado de 7 pasos en `ensayo_demo.py` y respaldo de contingencia en `docs/demo_respaldo.md`.
+- **Presentación ejecutiva (PPT) y modalidad:** Se cuenta con presentación ejecutiva (PPT) de apoyo alineada con el guion y los verificadores del repositorio (`docs/defensa.md` y `docs/presentacion.html`). Como referencia se contempla el formato de video solicitada y **no se realizará defensa en vivo formal adicional**, respaldando la demostración con la ejecución comprobada y `docs/demo_respaldo.md`.
