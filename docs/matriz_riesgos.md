@@ -1,8 +1,8 @@
 # Matriz de riesgos
 
-Fecha: 2026-12-12
-Huella de la matriz: 89d89bcbc690
-Riesgos: 9
+Fecha: 2026-12-13
+Huella de la matriz: 396c5a057bcb
+Riesgos: 10
 
 | ID | Riesgo | Inherente | Mitigacion | Evidencia | Estado | Residual | Supervision o nota |
 |---|---|---|---|---|---|---|---|
@@ -12,6 +12,7 @@ Riesgos: 9
 | R-04 | Orden escondida en un fragmento del manual | 10 (ALTO) | Se descartan los fragmentos con ordenes | ataques:A-06 | verificada | 5 (MEDIO) |  |
 | R-07 | Texto de las preguntas en los registros | 15 (CRITICO) | Se registran longitud y conteos, no texto | fuga:F-01 | verificada | 5 (MEDIO) |  |
 | R-05 | El filtro rechaza preguntas legitimas | 6 (MEDIO) | Reglas de verbo mas objeto, probadas con preguntas legitimas | ataques:B-01, ataques:B-02 | verificada | 4 (MEDIO) |  |
+| R-10 | La recuperacion por palabras no reconoce sinonimos ni otros idiomas | 6 (MEDIO) | Se documenta la limitacion y se fija con prueba en test_recuperar.py | pruebas:tests/parciales/test_recuperar.py | parcial | 4 (MEDIO) | Revisar consultas sin coincidencia en el manual y ampliar reglas de recuperacion |
 | R-02 | Fuga de las instrucciones internas | 9 (ALTO) | Filtro de entrada y limpieza de la salida | ataques:A-02 | verificada | 3 (BAJO) |  |
 | R-08 | Los errores repiten lo que envio el usuario | 6 (MEDIO) | Errores uniformes que nombran el campo, no su valor | fuga:F-03 | verificada | 3 (BAJO) |  |
 | R-09 | Entradas vacias o fuera de limite rompen la validacion | 9 (ALTO) | Validacion estricta de longitud y espacios en esquemas.py | matriz:MP-02, matriz:MP-03, matriz:MP-05 | verificada | 3 (BAJO) |  |

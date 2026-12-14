@@ -87,17 +87,23 @@ Cubre contratos de entrada y salida, recuperación de manuales, respaldo del mod
 
 ## Decisiones técnicas
 
-- **Recuperación por palabras clave en memoria para la API, sin embeddings.** El manual del servicio HTTP es pequeño y se priorizó un resultado determinista, rápido y repetible sin red ni claves. El costo está en las limitaciones: depende de coincidencias léxicas y no distingue ambigüedad semántica.
-- **Modelo simulado por omisión y respaldo explícito.** Las pruebas y demostraciones no dependen de red ni de cuotas externas. Pedir `MODELO=real` sin cliente listo falla a la vista con HTTP 503 salvo que se autorice `PERMITIR_RESPALDO=1`; el costo es mantener doble contrato y declararlo en `docs/registro_ejecucion.md`.
-- **Validación estricta en el borde y errores uniformes.** Pydantic valida tipos, longitud y recorte de espacios antes de llegar a la lógica, y los errores 422 nombran el campo sin repetir el valor enviado. El costo es rechazar variantes de formato como identificadores en minúsculas.
-- **Defensa en capas y red de fundamentación en la salida.** Se filtran inyecciones en la pregunta, en los fragmentos recuperados y en la respuesta, además de bloquear cifras, fuentes o respuestas sin respaldo y omitir texto crudo en los logs. El costo es que las reglas mecánicas no cubren ataques ofuscados ni afirmaciones sin cifras.
-- **Dos contenedores desacoplados.** La interfaz web solo consume la API por HTTP y no tiene acceso al modelo ni a las credenciales. El costo es mantener dos imágenes y un puerto adicional en `compose.yaml`.
+El detalle de cada una, con las alternativas descartadas y lo que cuesta, está en `docs/decisiones.md`.
+
+- **Recuperación por palabras clave, sin embeddings (D-01).** El manual de la API es pequeño y se priorizó un resultado repetible, sin red ni claves. El costo está en las limitaciones: no reconoce sinónimos ni otros idiomas.
+- **Modelo simulado por omisión (D-02).** Las pruebas y demostraciones no dependen de red ni cuotas externas. Con `MODELO=real` sin cliente listo el servicio falla a la vista (503), y el respaldo solo actúa con `PERMITIR_RESPALDO=1`.
+- **Un contrato en cada borde (D-03).** Pydantic valida los síntomas y el identificador, y los errores tienen siempre la misma forma sin repetir lo que envió quien consulta.
+- **Defensa en capas, no solo un prompt (D-04).** Un filtro revisa la entrada, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que no se apoya en el manual y los logs omiten texto crudo.
+- **Dos contenedores (D-05).** La interfaz web solo llama a la API por red interna y no tiene acceso al modelo ni a la clave.
+- **Documentación generada (D-06).** `docs/api.md` sale de ejecutar ejemplos reales contra el servicio, y `python generar_api_md.py --comprobar` avisa si está viejo.
 
 ## Limitaciones conocidas
 
-- **Órdenes disfrazadas con guiones evaden el filtro de entrada.** El filtro en `servicio/seguridad.py` evalúa palabras normalizadas y no detecta variantes como `i-g-n-o-r-a` (ataque `A-07`, riesgo `R-01` en `docs/matriz_riesgos.md`); la limpieza de salida acota las fugas y se revisan los rechazos semanalmente.
-- **Afirmaciones agregadas y cifras escritas en letras escapan al detector de alucinaciones.** Las reglas mecánicas de `servicio/fundamentacion.py` solo comprueban dígitos, nombres de documento y ausencia de fragmentos (sondas `H-04` y `H-05` en `docs/registro_alucinaciones.md`, riesgo `R-06`); se cubren con revisión manual semanal de 20 respuestas contra el manual.
-- **Modelo real de Gemini aún no integrado en el servicio HTTP.** Las corridas de la API usan el modelo simulado o el respaldo temporal documentado en `docs/respaldos.md`, con el manual en memoria y tickets simulados.
+Cada una está detallada en `docs/limitaciones.md`, con su origen, su riesgo, su efecto y lo que se decidió.
+
+- **LIM-02. No reconoce sinónimos ni otros idiomas.** Consultas como `"console shuts down"` o `"La maquina deja de andar de golpe"` responden que no encuentran información.
+- **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada.** Ver ataque `A-07` y riesgo `R-01` en `docs/matriz_riesgos.md`.
+- **LIM-04. No detecta una afirmación agregada** a una respuesta correcta sin cifras nuevas (sonda `H-04`).
+- **LIM-05. No detecta cifras escritas en letras** dentro de la respuesta (sonda `H-05`).
 
 ## Estructura del repositorio
 

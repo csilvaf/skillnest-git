@@ -154,6 +154,25 @@ RIESGOS = [
         "estado": "verificada",
         "residual": {"probabilidad": 1, "impacto": 3},
     },
+    {
+        "id": "R-10",
+        "riesgo": "La recuperacion por palabras no reconoce sinonimos ni otros idiomas",
+        "probabilidad": 3,
+        "impacto": 2,
+        "mitigacion": "Se documenta la limitacion y se fija con prueba en test_recuperar.py",
+        "evidencia": ["pruebas:tests/parciales/test_recuperar.py"],
+        "estado": "parcial",
+        "residual": {"probabilidad": 2, "impacto": 2},
+        "limites": ["T-05", "T-06"],
+        "nota": (
+            "Entender sinonimos y otros idiomas exige otra tecnica de "
+            "recuperacion; no cabe en esta version (LIM-02)"
+        ),
+        "supervision": (
+            "Revisar consultas sin coincidencia en el manual y ampliar "
+            "reglas de recuperacion"
+        ),
+    },
 ]
 
 
