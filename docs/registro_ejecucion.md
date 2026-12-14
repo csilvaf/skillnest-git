@@ -5,10 +5,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-08 01:20:59 |
-| Commit del código | 75fef1c (sin cambios) |
-| Python | 3.14.10 |
-| Imágenes | asistente-soporte/api:0.4 (healthy), sha256:120b36f34dcfde24730eefb1f62eeb718b24c236f6eefa2902b24a056d60703a (healthy) |
+| Fecha (UTC) | 2026-12-14 14:07:48 |
+| Commit del código | 95ad2ba (sin cambios) |
+| Python | 3.14.11 |
+| Imágenes | asistente-soporte/api:0.4 (healthy), asistente-soporte/interfaz:0.1 (healthy) |
 
 ## Componentes
 
@@ -18,12 +18,12 @@
 | API | real | contenedor asistente-soporte/api |
 | Recuperación | simulado | manual en memoria (cadena.py) |
 | Datos de tickets | simulado | TICKETS en logica.py |
-| Modelo | respaldo | ModeloRespaldo, porque el modelo real no esta listo |
+| Modelo | simulado | ModeloSimulado, sin red ni clave |
 
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 75 pasan, 0 fallan.
+- Pruebas automáticas: 125 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
