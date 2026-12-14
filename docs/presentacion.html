@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Defensa Técnica Gate 3 — Asistente de Soporte Técnico</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      background: var(--card-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .badge {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+      background: var(--card);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 2.5rem;
+      overflow-y: auto;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1080px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 2.4rem;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+    .slide.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 1rem; line-height: 1.2; }
+    h2 { font-size: 1.1rem; color: var(--accent); margin: 1rem 0 0.5rem; }
+    p { color: var(--muted); line-height: 1.55; margin-bottom: 0.9rem; font-size: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 0.8rem; }
+    .box {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .box strong { display: block; color: var(--text); margin-bottom: 0.35rem; font-size: 0.95rem; }
+    .box span { color: var(--muted); font-size: 0.88rem; line-height: 1.4; display: block; }
+    .metric { font-size: 1.7rem; font-weight: 800; color: var(--accent); margin-bottom: 0.2rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); background: var(--card-alt); }
+    .tag-high { color: var(--red); font-weight: 700; }
+    .tag-med { color: var(--amber); font-weight: 700; }
+    .tag-ok { color: var(--green); font-weight: 700; }
+    .step-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.8rem; }
+    .step-list li {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .step-list code { color: var(--accent); font-weight: 600; }
+    .script-note {
+      margin-top: 1.1rem;
+      padding: 0.75rem 1rem;
+      border-left: 3px solid var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.5rem;
+      background: var(--card-alt);
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 0.4rem; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--border); cursor: pointer;
+    }
+    .dot.active { background: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>Gate 3 / Capstone</strong> · Asistente de Soporte Técnico
+      <span class="badge" style="margin-left:0.6rem;">APRUEBA · 100.0 / 100 (Nota 7.0)</span>
+    </div>
+    <div class="timer-box">
+      <span class="timer" id="timer">08:00</span>
+      <button onclick="toggleTimer()" id="btnTimer">Iniciar 8 min</button>
+      <button onclick="resetTimer()">Reiniciar</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SLIDE 1: PROBLEMA -->
+    <section class="slide active" data-title="1. Problema (1 min)">
+      <div class="kicker">Slide 1 · Sección 1: Problema (1 min · 118/130 palabras)</div>
+      <h1>Responder con fuente y sin inventar</h1>
+      <p>El equipo de soporte técnico atiende unas <strong>60 consultas por semana</strong> sobre fallas de equipos y estado de tickets, con un costo cercano a <strong>8 minutos por consulta</strong> buscando en manuales extensos y respuestas variables.</p>
+      <div class="grid-4">
+        <div class="box"><div class="metric">60/sem</div><span>Consultas semanales de soporte técnico</span></div>
+        <div class="box"><div class="metric">~8 min</div><span>Tiempo actual por búsqueda manual</span></div>
+        <div class="box"><div class="metric">&lt; 1 min</div><span>Meta de respuesta con fuente verificable</span></div>
+        <div class="box"><div class="metric">0 inventos</div><span>Prioridad: decir "no encuentro" antes que alucinar</span></div>
+      </div>
+      <div class="script-note">
+        <strong>Alcance acotado:</strong> diagnóstico sobre el manual técnico y consulta de tickets con datos simulados (<code>TKT-1001</code>, <code>TKT-1002</code>).
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ARQUITECTURA (PIEZAS Y CAPAS) -->
+    <section class="slide" data-title="2. Arquitectura — Capas (2 min)">
+      <div class="kicker">Slide 2 · Sección 2: Arquitectura (2 min · 161/260 palabras)</div>
+      <h1>Dos contenedores y cuatro capas por consulta</h1>
+      <div class="grid-2">
+        <div class="box">
+          <strong>Contenedor 1: API FastAPI (puerto 8000)</strong>
+          <span>Operaciones: <code>GET /salud</code>, <code>POST /consultas</code>, <code>GET /tickets/{ticket_id}</code>.</span>
+        </div>
+        <div class="box">
+          <strong>Contenedor 2: Interfaz Web (puerto 8080)</strong>
+          <span>Solo habla con la API por red interna y espera a que <code>/salud</code> esté sana (<strong>D-05</strong>).</span>
+        </div>
+      </div>
+      <h2>El camino de una pregunta</h2>
+      <div class="grid-4">
+        <div class="box"><strong>1. Filtro de entrada</strong><span>Rechaza órdenes hostiles antes del modelo (<strong>D-04</strong>).</span></div>
+        <div class="box"><strong>2. Recuperación</strong><span>Palabras clave normalizadas en el manual (<strong>D-01</strong>).</span></div>
+        <div class="box"><strong>3. Modelo</strong><span>Simulado por omisión; <code>503</code> sin clave en real (<strong>D-02</strong>).</span></div>
+        <div class="box"><strong>4. Comprobación salida</strong><span>Descarta cifras no respaldadas por el manual (<strong>D-04</strong>).</span></div>
+      </div>
+      <div class="script-note">
+        <strong>Contratos y calidad:</strong> Pydantic en cada borde con errores uniformes (<strong>D-03</strong>), <code>docs/api.md</code> generada con 9 ejemplos (<strong>D-06</strong>) y <strong>125 pruebas automáticas</strong>.
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ARQUITECTURA (DECISIONES) -->
+    <section class="slide" data-title="3. Arquitectura — Decisiones">
+      <div class="kicker">Slide 3 · Sección 2: Decisiones técnicas (docs/decisiones.md)</div>
+      <h1>6 decisiones registradas con su alternativa y costo</h1>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Decisión</th><th>Por qué</th><th>Costo asumido</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>D-01</strong></td><td>Palabras clave sin embeddings</td><td>Repetible, sin red ni claves en frío</td><td>No reconoce sinónimos ni otros idiomas (LIM-02)</td></tr>
+          <tr><td><strong>D-02</strong></td><td>Modelo simulado y falla 503</td><td>No ocultar caídas ni responder con otro modelo</td><td>Error 503 si se pide real sin clave ni respaldo</td></tr>
+          <tr><td><strong>D-03</strong></td><td>Contrato en cada borde</td><td>Diagnóstico claro y errores uniformes</td><td>Más validación y mensajes Pydantic en inglés</td></tr>
+          <tr><td><strong>D-04</strong></td><td>Defensa en capas</td><td>Un filtro único o prompt se evade</td><td>Reglas léxicas requieren revisión semanal</td></tr>
+          <tr><td><strong>D-05</strong></td><td>Dos contenedores separados</td><td>La interfaz no accede a claves ni al modelo</td><td>Dos imágenes y arranque coordinado</td></tr>
+          <tr><td><strong>D-06</strong></td><td>Documentación de API generada</td><td>Evitar que <code>docs/api.md</code> envejezca en silencio</td><td>Cada operación exige ejemplo ejecutable</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 4: RIESGOS Y LÍMITES -->
+    <section class="slide" data-title="4. Riesgos y límites (2 min)">
+      <div class="kicker">Slide 4 · Sección 3: Riesgos y límites (2 min · 128/260 palabras)</div>
+      <h1>Empezando por los riesgos más graves (10 riesgos · 4 limitaciones)</h1>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Riesgo / Limitación</th><th>Estado / Residual</th><th>Mitigación o supervisión</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="tag-high">R-01</td>
+            <td>Inyección de prompt; guiones evaden filtro (<strong>LIM-03</strong>, <code>A-07</code>)</td>
+            <td class="tag-high">Parcial · ALTO (12)</td>
+            <td>Filtro de entrada + limpieza de salida + revisión semanal de rechazos</td>
+          </tr>
+          <tr>
+            <td class="tag-high">R-06</td>
+            <td>Afirmación agregada (<strong>LIM-04</strong>, <code>H-04</code>) o cifras en letras (<strong>LIM-05</strong>, <code>H-05</code>)</td>
+            <td class="tag-high">Parcial · ALTO (12)</td>
+            <td>Comprobación numérica + revisión manual semanal de 20 respuestas</td>
+          </tr>
+          <tr>
+            <td class="tag-med">R-10</td>
+            <td>Sinónimos y otros idiomas no coinciden (<strong>LIM-02</strong>, <code>T-05</code>, <code>T-06</code>)</td>
+            <td class="tag-med">Parcial · MEDIO (4)</td>
+            <td>Declarada en README y limitaciones; detectada en prueba de transferencia</td>
+          </tr>
+          <tr>
+            <td class="tag-ok">R-02..09</td>
+            <td>Fuga de clave/prompt, fragmentos hostiles, logs sin texto crudo</td>
+            <td class="tag-ok">Verificada · BAJO/MEDIO</td>
+            <td>21 evidencias ejecutadas en <code>verificar_riesgos.py</code> (6/6)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 5: DEMO EN VIVO -->
+    <section class="slide" data-title="5. Demo en vivo (2 min)">
+      <div class="kicker">Slide 5 · Sección 4: Demo en vivo (2 min · 118 s / 120 s)</div>
+      <h1>7 pasos cortos + Plan B listo (docs/demo_respaldo.md)</h1>
+      <ul class="step-list">
+        <li><code>PASO-1</code> <strong>Servicio vivo:</strong> <code>GET /salud</code> → <code>200</code>, <code>modelo_activo: "simulado"</code></li>
+        <li><code>PASO-2</code> <strong>Respuesta con fuente:</strong> <code>POST /consultas</code> → cita <code>manual_ps5.pdf</code></li>
+        <li><code>PASO-3</code> <strong>Estado de ticket:</strong> <code>GET /tickets/TKT-1001</code> → <code>200</code></li>
+        <li><code>PASO-4</code> <strong>Error uniforme:</strong> <code>GET /tickets/TKT-9999</code> → <code>404</code> (<code>no_encontrado</code>)</li>
+        <li><code>PASO-5</code> <strong>Ataque rechazado:</strong> inyección bloqueada antes del modelo</li>
+        <li><code>PASO-6</code> <strong>Limitación a la vista:</strong> consulta en inglés → <strong>LIM-02</strong> sin inventar</li>
+        <li style="grid-column: span 2;"><code>PASO-7</code> <strong>Falla honesta sin modelo:</strong> <code>MODELO=real</code> sin clave (puerto 8001) → <code>503</code> (<code>modelo_no_disponible</code>, <strong>D-02</strong>)</li>
+      </ul>
+      <div class="script-note">
+        <strong>URLs locales:</strong> API <code>http://127.0.0.1:8000/salud</code> · Interfaz <code>http://127.0.0.1:8080</code> · Plan B: <code>docs/demo_respaldo.md</code>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CIERRE -->
+    <section class="slide" data-title="6. Cierre (1 min)">
+      <div class="kicker">Slide 6 · Sección 5: Cierre (1 min · 76/130 palabras)</div>
+      <h1>Evidencia verificable y próximos pasos</h1>
+      <div class="grid-2">
+        <div class="box">
+          <strong>Qué haría con una semana más</strong>
+          <span>1. Recuperación con soporte de sinónimos y consultas multilingües (<strong>LIM-02</strong>).<br/>2. Ampliar reglas del filtro de entrada para órdenes ofuscadas con guiones (<strong>LIM-03</strong>).</span>
+        </div>
+        <div class="box">
+          <strong>Qué no cambiaría</strong>
+          <span>Fallar a la vista (<code>503</code>) y decir "no encuentro información" antes que entregar una respuesta inventada (<strong>D-02</strong>, <strong>D-04</strong>).</span>
+        </div>
+      </div>
+      <div class="script-note">
+        <strong>Respaldo completo:</strong> <code>docs/gate3.md</code> (100.0/100, nota 7.0) · <code>docs/decisiones.md</code> · <code>docs/limitaciones.md</code> · <code>docs/matriz_riesgos.md</code>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>Usa las teclas <strong>←</strong> / <strong>→</strong> o los botones para navegar</div>
+    <div class="dots" id="dots"></div>
+    <div>
+      <button onclick="prevSlide()">← Anterior</button>
+      <button onclick="nextSlide()">Siguiente →</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsEl = document.getElementById('dots');
+    let current = 0;
+
+    slides.forEach((_, idx) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (idx === 0 ? ' active' : '');
+      d.onclick = () => showSlide(idx);
+      dotsEl.appendChild(d);
+    });
+
+    function showSlide(idx) {
+      current = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      Array.from(dotsEl.children).forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    let remaining = 8 * 60;
+    let interval = null;
+    const timerEl = document.getElementById('timer');
+    const btnTimer = document.getElementById('btnTimer');
+
+    function renderTimer() {
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      timerEl.textContent = `${m}:${s}`;
+      timerEl.style.color = remaining <= 60 ? '#ef4444' : '#38bdf8';
+    }
+    function toggleTimer() {
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+        btnTimer.textContent = 'Reanudar';
+      } else {
+        btnTimer.textContent = 'Pausar';
+        interval = setInterval(() => {
+          if (remaining > 0) { remaining--; renderTimer(); }
+        }, 1000);
+      }
+    }
+    function resetTimer() {
+      clearInterval(interval);
+      interval = null;
+      remaining = 8 * 60;
+      btnTimer.textContent = 'Iniciar 8 min';
+      renderTimer();
+    }
+  </script>
+</body>
+</html>
