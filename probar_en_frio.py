@@ -77,13 +77,12 @@ def puerto_libre():
 def pedir(ruta, cuerpo=None):
     datos = json.dumps(cuerpo).encode() if cuerpo else None
     peticion = urllib.request.Request(
-        f"[http://127.0.0.1](http://127.0.0.1):{PUERTO}{ruta}",
+        f"http://127.0.0.1:{PUERTO}{ruta}",
         data=datos,
         headers={"Content-Type": "application/json"},
     )
     with urllib.request.urlopen(peticion, timeout=5) as r:
         return json.load(r)
-
 
 def esperar_salud():
     for _ in range(40):
