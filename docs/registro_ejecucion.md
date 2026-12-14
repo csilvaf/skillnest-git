@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-14 14:07:48 |
-| Commit del código | 95ad2ba (sin cambios) |
+| Fecha (UTC) | 2026-12-14 14:55:41 |
+| Commit del código | 876d285 (sin cambios) |
 | Python | 3.14.11 |
 | Imágenes | asistente-soporte/api:0.4 (healthy), asistente-soporte/interfaz:0.1 (healthy) |
 
