@@ -13,6 +13,17 @@ Comprobar el servicio.
 | Estado | Significado |
 |---|---|
 | 200 | Respuesta correcta. |
+| 503 | El modelo no esta disponible. |
+
+**Campos de la respuesta**
+
+| Campo | Significado |
+|---|---|
+| `estado` | ok si hay un modelo que pueda responder; error si no. |
+| `modelo_activo` | Modelo que atiende ahora: simulado, real o respaldo. Con estado error, ninguno. |
+| `entorno` | Valor de ENTORNO: desarrollo o produccion. |
+| `modelo` | configurado si hay GEMINI_API_KEY; sin clave si no. |
+| `motivo` | Solo con estado error: por que no hay modelo. |
 
 **Ejemplos**
 
@@ -20,6 +31,12 @@ Comprobar el servicio.
 
 ```
 curl -s http://127.0.0.1:8000/salud
+```
+
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/salud'); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **200**.
@@ -30,6 +47,32 @@ Respuesta: estado **200**.
   "modelo_activo": "simulado",
   "entorno": "desarrollo",
   "modelo": "sin clave"
+}
+```
+
+#### E-08. El servicio pide un modelo que no esta disponible
+
+Se obtiene arrancando el servicio con `MODELO=real` y sin `GEMINI_API_KEY`.
+
+```
+curl -s http://127.0.0.1:8000/salud
+```
+
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/salud'); print(r.status_code, r.json())"
+```
+
+Respuesta: estado **503**.
+
+```json
+{
+  "entorno": "desarrollo",
+  "modelo": "sin clave",
+  "estado": "error",
+  "modelo_activo": "ninguno",
+  "motivo": "falta GEMINI_API_KEY"
 }
 ```
 
@@ -49,6 +92,7 @@ Consultar diagnóstico.
 |---|---|
 | 200 | Respuesta correcta. |
 | 422 | Entrada invalida. |
+| 503 | El modelo no esta disponible. |
 
 **Ejemplos**
 
@@ -58,6 +102,12 @@ Consultar diagnóstico.
 curl -s -X POST http://127.0.0.1:8000/consultas \
   -H "Content-Type: application/json" \
   -d '{"sintomas": "La consola PS5 se apaga a los 10 segundos"}'
+```
+
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consultas', json={'sintomas': 'La consola PS5 se apaga a los 10 segundos'}); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **200**.
@@ -79,6 +129,12 @@ curl -s -X POST http://127.0.0.1:8000/consultas \
   -d '{"sintomas": "Mi licuadora no gira"}'
 ```
 
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consultas', json={'sintomas': 'Mi licuadora no gira'}); print(r.status_code, r.json())"
+```
+
 Respuesta: estado **200**.
 
 ```json
@@ -96,6 +152,12 @@ curl -s -X POST http://127.0.0.1:8000/consultas \
   -d '{"question": "mi ps5 se apaga"}'
 ```
 
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consultas', json={'question': 'mi ps5 se apaga'}); print(r.status_code, r.json())"
+```
+
 Respuesta: estado **422**.
 
 ```json
@@ -108,6 +170,31 @@ Respuesta: estado **422**.
       "problema": "Field required"
     }
   ]
+}
+```
+
+#### E-09. Una consulta cuando el modelo no esta disponible
+
+Se obtiene arrancando el servicio con `MODELO=real` y sin `GEMINI_API_KEY`.
+
+```
+curl -s -X POST http://127.0.0.1:8000/consultas \
+  -H "Content-Type: application/json" \
+  -d '{"sintomas": "La consola PS5 se apaga a los 10 segundos"}'
+```
+
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consultas', json={'sintomas': 'La consola PS5 se apaga a los 10 segundos'}); print(r.status_code, r.json())"
+```
+
+Respuesta: estado **503**.
+
+```json
+{
+  "codigo": "modelo_no_disponible",
+  "mensaje": "El modelo no esta disponible: falta GEMINI_API_KEY."
 }
 ```
 
@@ -129,12 +216,27 @@ Consultar estado de reparación.
 | 404 | El recurso no existe. |
 | 422 | Entrada invalida. |
 
+**Tickets que existen (datos simulados)**
+
+| Ticket | Estado |
+|---|---|
+| `TKT-1001` | en diagnóstico |
+| `TKT-1002` | reparado |
+
+Cualquier otro ticket da 404.
+
 **Ejemplos**
 
 #### E-05. Un ticket que existe
 
 ```
 curl -s http://127.0.0.1:8000/tickets/TKT-1001
+```
+
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/tickets/TKT-1001'); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **200**.
@@ -152,6 +254,12 @@ Respuesta: estado **200**.
 curl -s http://127.0.0.1:8000/tickets/TKT-9999
 ```
 
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/tickets/TKT-9999'); print(r.status_code, r.json())"
+```
+
 Respuesta: estado **404**.
 
 ```json
@@ -165,6 +273,12 @@ Respuesta: estado **404**.
 
 ```
 curl -s http://127.0.0.1:8000/tickets/1001
+```
+
+En Windows PowerShell, si prefieres Python:
+
+```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/tickets/1001'); print(r.status_code, r.json())"
 ```
 
 Respuesta: estado **422**.

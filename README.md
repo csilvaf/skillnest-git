@@ -7,7 +7,7 @@
 [![VectorDB](https://img.shields.io/badge/database-ChromaDB-blue.svg)](https://www.trychroma.com/)
 [![Status](https://img.shields.io/badge/evaluation-M%C3%B3dulo%203%20Ready-brightgreen.svg)]()
 
-Servicio IA modular en Python y FastAPI para el **triaje técnico, diagnóstico de fallas con citación de manuales y consulta de tickets** en un taller de consolas (PlayStation 5, Nintendo Switch) y PC, acompañado de una interfaz web mínima y del flujo RAG/gobernanza construido desde el Gate 2. Los datos de tickets de la API son simulados (`TKT-1001` y `TKT-1002`).
+Servicio IA modular en Python y FastAPI para el **triaje técnico, diagnóstico de fallas con citación de manuales y consulta de tickets** en un taller de consolas (PlayStation 5, Nintendo Switch) y PC, acompañado de una interfaz web mínima y del flujo RAG/gobernanza construido desde el Gate 2. Los datos de tickets de la API son simulados: solo existen los tickets `TKT-1001` y `TKT-1002`. La referencia completa con ejemplos reales está en `docs/api.md`.
 
 La API expone tres operaciones, documentadas en `http://127.0.0.1:8000/docs` cuando el servicio está arriba:
 - `GET /salud`: informa si el servicio está listo, el entorno y qué modelo atiende.
@@ -65,7 +65,7 @@ python -m uvicorn servicio.main:app --port 8000
 ## Cómo comprobar que funciona
 
 1. Con Docker Compose, `docker compose ps` debe mostrar los servicios `api` e `interfaz` en estado `healthy`.
-2. Desde la terminal, `curl http://127.0.0.1:8000/salud` debe devolver `{"estado":"ok","modelo_activo":"simulado","entorno":"desarrollo","modelo":"sin clave"}`. Que aparezca `"sin clave"` con `MODELO=simulado` es normal y no indica error.
+2. Desde la terminal (en Windows PowerShell usa `curl.exe` o los ejemplos en Python de `docs/api.md`), `curl http://127.0.0.1:8000/salud` debe devolver `{"estado":"ok","modelo_activo":"simulado","entorno":"desarrollo","modelo":"sin clave"}`. Que aparezca `"sin clave"` con `MODELO=simulado` es normal y no indica error.
 3. Abre `http://127.0.0.1:8080`, consulta `"La consola se apaga a los 10 segundos"` y envía la pregunta: debe devolver el diagnóstico de APU o fuente citando `manual_ps5.pdf`.
 4. Opcional: `python verificar_stack.py` comprueba la pila en contenedores y `python verificar_readme.py` valida la coherencia de este documento.
 

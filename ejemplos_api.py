@@ -51,4 +51,31 @@ EJEMPLOS = [
         "metodo": "GET",
         "ruta": "/tickets/1001",
     },
+    {
+        "id": "E-08",
+        "titulo": "El servicio pide un modelo que no esta disponible",
+        "metodo": "GET",
+        "ruta": "/salud",
+        "entorno": {"MODELO": "real", "GEMINI_API_KEY": None},
+    },
+    {
+        "id": "E-09",
+        "titulo": "Una consulta cuando el modelo no esta disponible",
+        "metodo": "POST",
+        "ruta": "/consultas",
+        "json": {"sintomas": "La consola PS5 se apaga a los 10 segundos"},
+        "entorno": {"MODELO": "real", "GEMINI_API_KEY": None},
+    },
 ]
+
+# Que significa cada campo de la respuesta de /salud.
+SALUD_CAMPOS = {
+    "estado": "ok si hay un modelo que pueda responder; error si no.",
+    "modelo_activo": (
+        "Modelo que atiende ahora: simulado, real o respaldo. "
+        "Con estado error, ninguno."
+    ),
+    "entorno": "Valor de ENTORNO: desarrollo o produccion.",
+    "modelo": "configurado si hay GEMINI_API_KEY; sin clave si no.",
+    "motivo": "Solo con estado error: por que no hay modelo.",
+}
